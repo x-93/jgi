@@ -7,7 +7,7 @@ import {packageVersion} from "../version";
 
 export default class ApiDataSource implements DataSource {
     getTickIntervalInMilliseconds = (): number => {
-        return 200;
+        return 1000;
     };
 
     getBlocksBetweenHeights = (startHeight: number, endHeight: number): Promise<BlocksAndEdgesAndHeightGroups | void> => {

@@ -4,6 +4,7 @@ module.exports = async function handler(_req, res) {
   try {
     const infoResp = await wrpcCall("GetInfo");
     const info = (infoResp && infoResp.GetInfo) || {};
+    res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=60");
     res.status(200).json({
       jiopadVersion: info.server_version || "0.1.0",
       processingVersion: "wrpc-direct-1.0",
