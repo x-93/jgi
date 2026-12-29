@@ -1,0 +1,14 @@
+const { wrpcCall, buildDagWindow } = require("./_rpc");
+
+module.exports = async function handler(req, res) {
+  try {
+    const heightDifference = parseInt((req.query && req.query.heightDifference) || "20", 10);
+    const dagResp = await wrpcCall("GetBlockDagInfo");
+    const dag = dagResp && dagResp.GetBlockDagInfo;
+    const seeds = dag && dag.sink ? [dag.sink] : (dag && dag.tip_hashes) || [];
+    const data = await buildDagWindow(seeds, heightDifference);
+    res.status(200).json(data);
+  } catch (err) {
+    res.status(502).json({ error: String(err.message || err) });
+  }
+};

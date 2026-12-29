@@ -7,6 +7,9 @@ const resolveAddress = (environmentVariableName: string): string => {
     if (!address) {
         throw new Error(`The ${environmentVariableName} environment variable is required`);
     }
+    if (address.startsWith("/")) {
+        return address;
+    }
     const prefix = address.includes("//") ? "" : `${window.location.protocol}//`;
     return `${prefix}${address}`;
 };
