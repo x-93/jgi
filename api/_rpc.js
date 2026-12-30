@@ -3,6 +3,9 @@ const net = require("net");
 const RPC_HOST = process.env.JIOPAD_RPC_HOST || "82.67.67.39";
 const RPC_PORT = parseInt(process.env.JIOPAD_RPC_PORT || "17110", 10);
 
+// In-memory cache of immutable block headers for warm serverless invocations.
+const blockCache = new Map();
+
 function bytesToHex(arr) {
   if (!Array.isArray(arr)) return String(arr || "");
   return Buffer.from(arr).toString("hex");
@@ -60,10 +63,22 @@ function wrpcCall(payload, timeoutMs = 6000) {
 }
 
 async function fetchBlock(hashBytes) {
+  const hex = bytesToHex(hashBytes);
+  const cached = blockCache.get(hex);
+  if (cached) return cached;
+
   const resp = await wrpcCall({
     GetBlock: { hash: hashBytes, include_transactions: false },
   });
-  return resp && resp.GetBlock ? resp.GetBlock.block : null;
+  const blk = resp && resp.GetBlock ? resp.GetBlock.block : null;
+  if (blk && blk.header) {
+    blockCache.set(hex, blk);
+    if (blockCache.size > 200) {
+      const oldest = blockCache.keys().next().value;
+      blockCache.delete(oldest);
+    }
+  }
+  return blk;
 }
 
 async function buildDagWindow(seedHashesBytes, maxLevels) {

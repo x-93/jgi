@@ -13,6 +13,7 @@ module.exports = async function handler(req, res) {
     }
     const seeds = dag.sink ? [dag.sink] : dag.tip_hashes || [];
     const data = await buildDagWindow(seeds, diff);
+    res.setHeader("Cache-Control", "s-maxage=10, stale-while-revalidate=30");
     res.status(200).json(data);
   } catch (err) {
     res.status(502).json({ error: String(err.message || err) });
